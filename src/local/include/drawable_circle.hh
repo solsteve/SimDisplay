@@ -47,10 +47,13 @@ class DrawableCircle : public Drawable {
   // -------------------------------------------------------------------------------------
  public:
   DrawableCircle(const vec2& v, const real8_t r);
-  ~DrawableCircle();
+  virtual ~DrawableCircle();
 
   void    setRadius  (const real8_t r);
   real8_t getRadius  () const;
+  virtual void  paint  (wxAutoBufferedPaintDC& dc,
+                        nmd::RGB_Pallet*       pallet,
+                        nmd::Scaler*           scaler);
 
  protected:
   real8_t radius;  //< real world radius.

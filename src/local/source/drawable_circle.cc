@@ -51,6 +51,11 @@ nmd::DrawableCircle::~DrawableCircle() {
 }
 
 
+void  nmd::DrawableCircle::paint(wxAutoBufferedPaintDC& dc,
+                        nmd::RGB_Pallet*       pallet,
+                        nmd::Scaler*           scaler) {
+}
+
 // =======================================================================================
 // **                           D R A W A B L E   C I R C L E                           **
 // ======================================================================== END FILE =====

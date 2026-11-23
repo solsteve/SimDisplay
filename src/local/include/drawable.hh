@@ -37,6 +37,10 @@
 #define __NMD_DRAWABLE_HH
 
 
+#include <rgb_pallet.hh>
+#include <scaler.hh>
+#include <wx/dcbuffer.h>
+
 #include <linalg/vec2.hh>
 
 
@@ -47,11 +51,14 @@ class Drawable {
   // -------------------------------------------------------------------------------------
  public:
   Drawable(const vec2& v);
-  ~Drawable();
+  virtual ~Drawable();
 
   void  move   (const vec2& v);
   void  setRef (const vec2& v);
   vec2& getRef ();
+  virtual void  paint  (wxAutoBufferedPaintDC& dc,
+                        nmd::RGB_Pallet*       pallet,
+                        nmd::Scaler*           scaler) = 0;
 
  protected:
   vec2 pos_xy;  // real world coordinate position of the drawable's refence point.
@@ -64,11 +71,14 @@ class DrawableRotate : public Drawable {
   // -------------------------------------------------------------------------------------
  public:
   DrawableRotate   (const vec2& v, const real8_t t = 0.0e0);
-  ~DrawableRotate  ();
+  virtual ~DrawableRotate  ();
 
   void    rotate      (const real8_t dt);
   void    setRotation (const real8_t t);
   real8_t getRotation () const;
+  virtual void  paint  (wxAutoBufferedPaintDC& dc,
+                        nmd::RGB_Pallet*       pallet,
+                        nmd::Scaler*           scaler) = 0;
 
  protected:
   real8_t theta;  //< rotation in degrees from positive x towards positive y axis.

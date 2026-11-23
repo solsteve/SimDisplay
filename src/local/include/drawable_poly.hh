@@ -50,7 +50,7 @@ class DrawablePoly : public DrawableRotate {
  public:
   DrawablePoly     (const vec2& v, const real8_t t = 0.0e0);
 
-  ~DrawablePoly    ();
+  virtual ~DrawablePoly    ();
 
   void   add       (const vec2& v);
   void   setClosed (const bool  c);
@@ -59,6 +59,10 @@ class DrawablePoly : public DrawableRotate {
   void   setVertex (const size_t n, const vec2& v);
   void   moveVetex (const size_t n, const vec2& v);
   vec2&  getVertex (const size_t n);
+
+  virtual void  paint  (wxAutoBufferedPaintDC& dc,
+                        nmd::RGB_Pallet*       pallet,
+                        nmd::Scaler*           scaler);
 
  protected:
   std::vector<vec2>  vertices;

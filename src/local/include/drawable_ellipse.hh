@@ -54,7 +54,7 @@ class DrawableEllipse : public DrawablePoly {
 
   DrawableEllipse  (const vec2& p, const vec2& d);
 
-  ~DrawableEllipse ();
+  virtual ~DrawableEllipse ();
 
   void    setDims      (const vec2& d);
   real8_t getSemiMajor () const;
