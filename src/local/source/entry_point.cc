@@ -85,7 +85,7 @@ int nmd::EntryPoint::OnExit() {
   // -------------------------------------------------------------------------------------
 
   logger.info("Joining simulation thread");
-  config->simulation->join();
+  static_cast<nmd::Simulation*>(config->getObject("simulation"))->join();
 
   logger.info("Joined");
   return wxApp::OnExit();

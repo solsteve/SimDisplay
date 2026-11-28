@@ -43,13 +43,50 @@ TLOGGER_REFERENCE(nmd::Simulation, logger);
  * @param cfg pointer to shared configuration.
  */
 // ---------------------------------------------------------------------------------------
-nmd::Simulation::Simulation(nmd::Configuration* cfg) :
-    config{cfg},
+nmd::Simulation::Simulation() :
+    config{nullptr},
     statusText{nullptr},
     proc_running{false}
 {
   // -------------------------------------------------------------------------------------
-  statusText = new nmd::StatusText(cfg->numStatLines);
+  config     = new nmd::Configuration();
+
+  config->set("appTitle", "App");
+  config->set("simulation",   static_cast<void*>(this));
+  config->set("numRows",       768);
+  config->set("numColumns",   1024);
+  config->set("numStatLines",    1);
+  config->set("delay",           2);
+
+  config->addSub("uiColors");
+
+  Configuration& ui = config->getSub("uiColors");
+
+  std::string WHITE {"#ffffff"};
+  std::string GRAY1 {"#dddddd"};
+  std::string GRAY2 {"#444444"};
+  std::string BLACK {"#000000"};
+
+  ui.set("mainFrame",     BLACK);
+  ui.set("northPanel",    GRAY2);
+  ui.set("centerPanel",   GRAY2);
+  ui.set("southPanel",    GRAY2);
+  ui.set("linesPanel",    GRAY2);
+  ui.set("controlPanel",  GRAY1);
+  ui.set("displayPanel",  "#0000ff");
+  ui.set("startButtonFG", "#ffffff");
+  ui.set("startButtonBG", "#008800");
+  ui.set("quitButtonFG",  "#000000");
+  ui.set("quitButtonBG",  "#ffff00");
+}
+
+// =======================================================================================
+// ---------------------------------------------------------------------------------------
+void nmd::Simulation::init() {
+  // -------------------------------------------------------------------------------------
+  statusText = new nmd::StatusText(config->getInteger("numStatLines"));
+
+  onInit();
 }
 
 
@@ -62,6 +99,12 @@ nmd::Simulation::~Simulation() {
   delete statusText;
 }
 
+// =======================================================================================
+// ---------------------------------------------------------------------------------------
+nmd::Configuration* nmd::Simulation::getConfiguration() {
+  // -------------------------------------------------------------------------------------
+  return config;
+};
 
 // =======================================================================================
 /** Get Status Text.
@@ -105,8 +148,8 @@ wxAnyButton* nmd::Simulation::getButton(wxPanel* parent, const int n) {
 
   if (n == 1 + getMoreNumberOfButtons()) {
     wxButton* quitButton  = new wxButton(parent, wxID_ANY, "QUIT");
-    quitButton->SetForegroundColour(wxColour(config->uiColors.quitButtonFG));
-    quitButton->SetBackgroundColour(wxColour(config->uiColors.quitButtonBG));
+    quitButton->SetForegroundColour(wxColour(config->getSub("uiColors").getString("quitButtonFG")));
+    quitButton->SetBackgroundColour(wxColour(config->getSub("uiColors").getString("quitButtonBG")));
     quitButton->Bind(wxEVT_BUTTON, &Simulation::quitSim, this);
     return quitButton;
   }
@@ -125,7 +168,8 @@ void nmd::Simulation::firstPress(const int id) {
   // -------------------------------------------------------------------------------------
   logger.debug("Simulation:  firstPress (%d)", id);
   this->start();
-  config->refreshTimer->Start(33);
+
+  static_cast<wxTimer*>(config->getObject("refreshTimer"))->Start(33);
 }
 
 

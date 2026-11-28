@@ -48,7 +48,7 @@ namespace nmd {
 class AlphaDemo : public Simulation {
   // -------------------------------------------------------------------------------------
  public:
-  AlphaDemo          (Configuration* cfg);
+  AlphaDemo          ();
   virtual ~AlphaDemo ();
 
   virtual int           getMoreNumberOfButtons () const;
@@ -63,6 +63,8 @@ class AlphaDemo : public Simulation {
   int32_t       delay;  //< simulation time step in milliseconds.
   GridData*     grid;   //< grid values.
   RGB_Pallet*   pallet; //< color pallet.
+
+  virtual void onInit ();
 
   EMPTY_PROTOTYPE(AlphaDemo);
 

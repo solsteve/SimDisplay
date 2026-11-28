@@ -51,9 +51,25 @@ nmd::DrawableCircle::~DrawableCircle() {
 }
 
 
+// =======================================================================================
 void  nmd::DrawableCircle::paint(wxAutoBufferedPaintDC& dc,
                         nmd::RGB_Pallet*       pallet,
                         nmd::Scaler*           scaler) {
+  // -------------------------------------------------------------------------------------
+
+
+
+  const int rad = scaler->length(radius);
+  RowCol    rc  = scaler->RC(pos_xy);
+
+  //std::cout << pos_xy.x << " " << pos_xy.y << " == " << rc.col << " " << rc.row << std::endl;
+
+  //std::cout << radius << " == " << rad << std::endl;
+  
+    dc.SetPen(*wxBLACK_PEN);
+    dc.SetBrush(*wxBLACK_BRUSH);
+
+    dc.DrawCircle(rc.col, rc.row, rad);
 }
 
 // =======================================================================================

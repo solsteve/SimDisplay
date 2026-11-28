@@ -59,17 +59,25 @@ class Scaler {
 
   ~Scaler();
 
-  void setWorld   (const real8_t llx, const real8_t lly,
-                   const real8_t urx, const real8_t ury);
+  void setWorld    (const real8_t llx, const real8_t lly,
+                    const real8_t urx, const real8_t ury);
 
-  void setDevice  (const int height, const int width);
+  void setDevice   (const int height, const int width);
 
-  void set        (const real8_t llx, const real8_t lly,
-                   const real8_t urx, const real8_t ury,
-                   const int height, const int width);
+  void set         (const real8_t llx, const real8_t lly,
+                    const real8_t urx, const real8_t ury,
+                    const int height, const int width);
 
-  int    length   (const real8_t dx);
-  RowCol RC       (const vec2    pos);
+  int    length    (const real8_t dx);
+  RowCol RC        (const vec2    pos);
+
+  real8_t getX1    () const { return x1; };
+  real8_t getY1    () const { return y1; };
+  real8_t getX2    () const { return x2; };
+  real8_t getY2    () const { return y2; };
+
+  int     getNRows () const { return nr; };
+  int     getNCols () const { return nc; };
 
 
  protected:

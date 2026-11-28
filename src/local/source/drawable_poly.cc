@@ -84,6 +84,12 @@ void nmd::DrawablePoly::add(const vec2& v) {
 }
 
 
+  void  nmd::DrawablePoly::paint  (wxAutoBufferedPaintDC& dc,
+                        nmd::RGB_Pallet*       pallet,
+                        nmd::Scaler*           scaler) {
+  }
+
+
 // =======================================================================================
 // **                             D R A W A B L E   P O L Y                             **
 // ======================================================================== END FILE =====

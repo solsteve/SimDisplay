@@ -91,7 +91,7 @@ void nmd::Scaler::set(const real8_t llx, const real8_t lly,
 // =======================================================================================
 int nmd::Scaler::length(const real8_t dx) {
   // -------------------------------------------------------------------------------------
-  return 1;
+  return (int)floor(cScl * dx + D_HALF);
 }
 
 
@@ -116,11 +116,9 @@ int nmd::Scaler::compile() {
   const real8_t Aw = dy / dx;
   const real8_t Ad = dr / dc;
 
-  MARK;
-
   // ----- match Y with Rows -------------------------------
   if (Aw > Ad) {
-    logger.info("Match Y with Rows %g > %g", Aw, Ad);
+    //logger.info("Match Y with Rows %g > %g", Aw, Ad);
 
     rScl = -dr / dy;
     rOff = -y2*rScl;
@@ -136,7 +134,7 @@ int nmd::Scaler::compile() {
 
   // ----- match X with Columns ----------------------------
   if (Aw < Ad) {
-    logger.info("Match X with Columns %g < %g", Aw, Ad);
+    //logger.info("Match X with Columns %g < %g", Aw, Ad);
 
     cScl =  dc / dx;
     cOff = -x1*cScl;
@@ -150,7 +148,7 @@ int nmd::Scaler::compile() {
   }
 
   // ----- direct scale -----------------------------------
-  logger.info("Direct Scale %g = %g", Aw, Ad);
+  //logger.info("Direct Scale %g = %g", Aw, Ad);
 
   cScl =  dc / dx;
   cOff = -x1*cScl;

@@ -44,16 +44,18 @@
  * @param cfg pointer to shared configuration.
  */
 // ---------------------------------------------------------------------------------------
-nmd::AlphaDemo::AlphaDemo(nmd::Configuration* cfg) :
-    Simulation(cfg),
-    delay{cfg->delay},
+nmd::AlphaDemo::AlphaDemo() :
+    Simulation(),
+    delay{1},
     grid{nullptr},
     pallet{nullptr}
 {
   // -------------------------------------------------------------------------------------
   Dice::getInstance().seed_set();
-  grid   = new GridData(cfg->numRows, cfg->numColumns);
+
   pallet = new AppleII_Pallet();
+
+  config->set("scale", 1);
 }
 
 
@@ -66,6 +68,17 @@ nmd::AlphaDemo::~AlphaDemo() {
   delete pallet;
   delete grid;
 }
+
+
+// =======================================================================================
+// ---------------------------------------------------------------------------------------
+void nmd::AlphaDemo::onInit() {
+  // -------------------------------------------------------------------------------------
+  grid   = new GridData(config->getInteger("numRows"),
+                        config->getInteger("numColumns"));
+  delay  = config->getInteger("delay");
+}
+
 
 
 // =======================================================================================
@@ -88,17 +101,19 @@ int nmd::AlphaDemo::getMoreNumberOfButtons() const {
 // ---------------------------------------------------------------------------------------
 wxAnyButton* nmd::AlphaDemo::getMoreButtons(wxPanel* parent, const int n) {
   // -------------------------------------------------------------------------------------
+  Configuration& ui = config->getSub("uiColors");
+
   if (n==1) {
     wxButton* quitButton  = new wxButton(parent, wxID_ANY, "Alpha");
-    quitButton->SetForegroundColour(wxColour(config->uiColors.quitButtonFG));
-    quitButton->SetBackgroundColour(wxColour(config->uiColors.quitButtonBG));
+    quitButton->SetForegroundColour(wxColour(ui.getString("quitButtonFG")));
+    quitButton->SetBackgroundColour(wxColour(ui.getString("quitButtonBG")));
     return quitButton;
   }
 
   if (n==2) {
     wxButton* quitButton  = new wxButton(parent, wxID_ANY, "Beta");
-    quitButton->SetForegroundColour(wxColour(config->uiColors.quitButtonFG));
-    quitButton->SetBackgroundColour(wxColour(config->uiColors.quitButtonBG));
+    quitButton->SetForegroundColour(wxColour(ui.getString("quitButtonFG")));
+    quitButton->SetBackgroundColour(wxColour(ui.getString("quitButtonBG")));
     return quitButton;
   }
 
@@ -117,9 +132,9 @@ nmd::DisplayPanel* nmd::AlphaDemo::getDisplayPanel(wxPanel* parent) {
 
   nmd::DisplayPanel* dp = new nmd::GridDisplay(parent, grid, pallet);
 
-  dp->SetMinSize(wxSize(config->numColumns * config->scale,
-                        config->numRows    * config->scale));
-  dp->SetBackgroundColour(wxColour(config->uiColors.displayPanel));
+  dp->SetMinSize(wxSize(config->getInteger("numColumns") * config->getInteger("scale"),
+                        config->getInteger("numRows")    * config->getInteger("scale")));
+  dp->SetBackgroundColour(wxColour(config->getSub("uiColors").getString("displayPanel")));
 
   return dp;
 }
@@ -192,7 +207,7 @@ bool rule(const int a, const int x, const int b) {
  */
 // ---------------------------------------------------------------------------------------
 int updateCell(nmd::GridData* A,
-               const int row, const int col, 
+               const int row, const int col,
                const Life& life,
                const int dead, const int alive) {
   // -------------------------------------------------------------------------------------

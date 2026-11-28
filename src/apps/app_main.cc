@@ -32,6 +32,7 @@
 // =======================================================================================
 
 #include <alpha_demo.hh>
+#include <object_demo.hh>
 #include <simulation.hh>
 #include <entry_point.hh>
 
@@ -44,20 +45,38 @@ int main( int argc, char *argv[], char ** ) {
   TLOGGER_INSTANCE(logger);
   logger.setConsoleLevel(TLogger::DEBUG);
 
+  // allocate the simulation
+#if (0)
+  nmd::Simulation* sim = new nmd::AlphaDemo();
+#else
+  nmd::Simulation* sim = new nmd::ObjectDemo();
+#endif
+
   // setup the configuration
-  nmd::Configuration cfg;
+  nmd::Configuration* cfg = sim->getConfiguration();
 
-  cfg.appTitle     = "Conway's Game of Life";
-  cfg.numStatLines = 3;
-  cfg.numRows      = 128;
-  cfg.numColumns   = 128;
-  cfg.scale        = 8;
+  cfg->set("numStatLines",   3);
 
-  // setup the simulation thread
-  cfg.simulation = new nmd::AlphaDemo(&cfg);
+  // setup the sim specific configuration
+#if (0)
+  cfg->set("appTitle",     "Conway's Game of Life");
+  cfg->set("numRows",      128);
+  cfg->set("numColumns",   128);
+  cfg->set("scale",          4);
+#else
+  cfg->set("appTitle",     "Bouncing Ball");
+  cfg->set("numRows",      512);
+  cfg->set("numColumns",   512);
+  cfg->getSub("world").set("llx", -100.0);
+  cfg->getSub("world").set("lly", -100.0);
+  cfg->getSub("world").set("urx",  100.0);
+  cfg->getSub("world").set("ury",  100.0);
+#endif
+
+  sim->init();
 
   // set the Configuration/context
-  nmd::EntryPoint::SetStartupConfiguration(&cfg);
+  nmd::EntryPoint::SetStartupConfiguration(cfg);
 
   logger.debug("GUI start");
   int result = wxEntry(argc, argv);

@@ -46,10 +46,10 @@
 nmd::MainFrame::MainFrame(nmd::Configuration* cfg) :
     wxFrame(nullptr,
             wxID_ANY,
-            cfg->appTitle,
+            cfg->getString("appTitle"),
             wxDefaultPosition),
     config(cfg),
-    sim_thread{cfg->simulation},
+    sim_thread{nullptr},
     displayPanel{nullptr},
     statusText{nullptr},
     n_stat_lines{0},
@@ -57,18 +57,19 @@ nmd::MainFrame::MainFrame(nmd::Configuration* cfg) :
 {
   // ----- build subpanels ---------------------------------------------------------------
 
+  sim_thread = static_cast<nmd::Simulation*>(config->getObject("simulation"));
 
   wxPanel* centerPanel  = new wxPanel(this,        wxID_ANY);
   wxPanel* workPanel    = new wxPanel(centerPanel, wxID_ANY);
   wxPanel* controlPanel = new wxPanel(centerPanel, wxID_ANY);
 
-  controlPanel->SetBackgroundColour(wxColour(config->uiColors.controlPanel));
+  controlPanel->SetBackgroundColour(wxColour(config->getSub("uiColors").getString("controlPanel")));
 
   // -------------------------------------------------------------------------------------
 
-  displayPanel  = config->simulation->getDisplayPanel(workPanel);
+  displayPanel = sim_thread->getDisplayPanel(workPanel);
 
-  statusText   = config->simulation->getStatusText();
+  statusText   = sim_thread->getStatusText();
   n_stat_lines = statusText->size();
 
 
@@ -98,7 +99,7 @@ nmd::MainFrame::MainFrame(nmd::Configuration* cfg) :
   northSizer->Add(temp, 3, wxEXPAND | wxALL, 1);
 
   northPanel->SetSizer(northSizer);
-  northPanel->SetBackgroundColour(wxColour(config->uiColors.northPanel));
+  northPanel->SetBackgroundColour(wxColour(config->getSub("uiColors").getString("northPanel")));
 
 
   // ----- build south panel -------------------------------------------------------------
@@ -122,7 +123,7 @@ nmd::MainFrame::MainFrame(nmd::Configuration* cfg) :
   southSizer->Add(temp, 2, wxEXPAND | wxALL, 1);
 
   southPanel->SetSizer(southSizer);
-  southPanel->SetBackgroundColour(wxColour(config->uiColors.southPanel));
+  southPanel->SetBackgroundColour(wxColour(config->getSub("uiColors").getString("southPanel")));
 
 
   // ----- build status lines ------------------------------------------------------------
@@ -139,7 +140,7 @@ nmd::MainFrame::MainFrame(nmd::Configuration* cfg) :
   }
 
   linesPanel->SetSizer(linesSizer);
-  linesPanel->SetBackgroundColour(wxColour(config->uiColors.linesPanel));
+  linesPanel->SetBackgroundColour(wxColour(config->getSub("uiColors").getString("linesPanel")));
 
 
   // ----- assemble work panel -----------------------------------------------------------
@@ -155,15 +156,15 @@ nmd::MainFrame::MainFrame(nmd::Configuration* cfg) :
 
   wxBoxSizer* controlSizer = new wxBoxSizer(wxVERTICAL);
 
-  const int num_buttons = config->simulation->getNumberOfButtons();
+  const int num_buttons = sim_thread->getNumberOfButtons();
 
   for (int ib=0; ib<num_buttons; ib++) {
-    wxAnyButton* button = config->simulation->getButton(controlPanel, ib);
+    wxAnyButton* button = sim_thread->getButton(controlPanel, ib);
     controlSizer->Add(button, 0, wxEXPAND | wxALL, 3);
   }
 
   controlPanel->SetSizer(controlSizer);
-  controlPanel->SetBackgroundColour(wxColour(config->uiColors.controlPanel));
+  controlPanel->SetBackgroundColour(wxColour(config->getSub("uiColors").getString("controlPanel")));
 
 
   // ----- assemble center panel ---------------------------------------------------------
@@ -174,7 +175,7 @@ nmd::MainFrame::MainFrame(nmd::Configuration* cfg) :
   centerSizer->Add(controlPanel, 0, wxEXPAND | wxALL, 1);
 
   centerPanel->SetSizer(centerSizer);
-  centerPanel->SetBackgroundColour(wxColour(config->uiColors.centerPanel));
+  centerPanel->SetBackgroundColour(wxColour(config->getSub("uiColors").getString("centerPanel")));
 
 
   // ----- assemble main frame -----------------------------------------------------------
@@ -187,13 +188,13 @@ nmd::MainFrame::MainFrame(nmd::Configuration* cfg) :
 
   this->SetSizer(frameSizer);
 
-  this->SetBackgroundColour(wxColour(config->uiColors.mainFrame));
+  this->SetBackgroundColour(wxColour(config->getSub("uiColors").getString("mainFrame")));
 
   frameSizer->Fit(this);
 
   // -------------------------------------------------------------------------------------
 
-  config->refreshTimer = &refreshTimer;
+  config->set("refreshTimer", static_cast<void*>(&refreshTimer));
 
   Bind(wxEVT_TIMER,
        &nmd::MainFrame::OnRefreshTimer,

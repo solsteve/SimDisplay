@@ -42,6 +42,7 @@
 #include <status_text.hh>
 #include <display_panel.hh>
 #include <toggle_button.hh>
+#include <configuration.hh>
 
 #include <Thread.hh>
 #include <TLogger.hh>
@@ -49,56 +50,18 @@
 
 namespace nmd {
 
-constexpr std::string WHITE {"#ffffff"};
-constexpr std::string GRAY1 {"#dddddd"};
-constexpr std::string GRAY2 {"#444444"};
-constexpr std::string BLACK {"#000000"};
-
-struct GUI_Colors {
-  std::string mainFrame     = BLACK;
-  std::string northPanel    = GRAY2;
-  std::string centerPanel   = GRAY2;
-  std::string southPanel    = GRAY2;
-  std::string linesPanel    = GRAY2;
-  std::string controlPanel  = GRAY1;
-  std::string displayPanel  = "#0000ff";
-
-  std::string startButtonFG = "#ffffff";
-  std::string startButtonBG = "#008800";
-
-  std::string quitButtonFG  = "#000000";
-  std::string quitButtonBG  = "#ffff00";
-};
-
-
-class Simulation;
-
-
-// =======================================================================================
-struct Configuration {
-  // -------------------------------------------------------------------------------------
-  std::string appTitle       {"LOTR"};
-  Simulation* simulation     {nullptr};
-  wxTimer*    refreshTimer   {nullptr};  //< pointer to the MainFrame's timer.
-  int         numRows        {768};
-  int         numColumns     {1024};
-  int         scale          {1};
-  int         numStatLines   {2};
-  int32_t     delay          {2};
-  GUI_Colors  uiColors       {};
-}; // end class Configuration
-
-
 // =======================================================================================
 class Simulation : public Thread, ToggleButton::Listener {
   // -------------------------------------------------------------------------------------
  public:
-  Simulation           (Configuration* cfg);
+  Simulation           ();
   virtual ~Simulation  ();
 
+  Configuration*        getConfiguration       ();
   StatusText*           getStatusText          ();
-  virtual int           getNumberOfButtons     () const;
-  virtual wxAnyButton*  getButton              (wxPanel* parent, const int n);
+  int                   getNumberOfButtons     () const;
+  wxAnyButton*          getButton              (wxPanel* parent, const int n);
+
   virtual DisplayPanel* getDisplayPanel        (wxPanel* parent)              = 0;
 
   virtual void          runProcess             ()                             = 0;
@@ -109,9 +72,11 @@ class Simulation : public Thread, ToggleButton::Listener {
   virtual void run     ();
   void         quitSim (wxCommandEvent&);
 
+  void init();
+
  protected:
 
-  Configuration* config;      //< pointer to the shared configuration.
+  Configuration* config;      //< pointer to the configuration.
   StatusText*    statusText;  //< pointer to the shared status text collection.
 
   bool proc_running;
@@ -120,9 +85,12 @@ class Simulation : public Thread, ToggleButton::Listener {
 
   EMPTY_PROTOTYPE(Simulation);
 
-  virtual void firstPress (const int id);
-  virtual void on         (const int id);
-  virtual void off        (const int id);
+  void         firstPress (const int id);
+  void         on         (const int id);
+  void         off        (const int id);
+
+  virtual void onInit     () = 0;
+
 
 }; // end class Simulation
 
