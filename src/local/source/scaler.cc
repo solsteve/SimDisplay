@@ -41,8 +41,7 @@ TLOGGER_REFERENCE(nmd::Scaler, logger);
 nmd::Scaler::Scaler() :
     cOff{6.4e1}, cScl{6.4e1},
     rOff{6.4e1}, rScl{6.4e1},
-    x1{-1.0e0}, x2{1.0e0}, y1{-1.0e0}, y2{1.0e0},
-    nr{128}, nc{128},
+    state(), lastState(),
     min_pos{-1.0e0, -1.0e0}, max_pos{1.0e0,1.0e0}
 {
   // -------------------------------------------------------------------------------------
@@ -60,8 +59,8 @@ nmd::Scaler::~Scaler() {
 void nmd::Scaler::setWorld(const real8_t llx, const real8_t lly,
                            const real8_t urx, const real8_t ury) {
   // -------------------------------------------------------------------------------------
-  x1 = llx;    y1 = lly;
-  x2 = urx;    y2 = ury;
+  state.x1 = llx;    state.y1 = lly;
+  state.x2 = urx;    state.y2 = ury;
 
   compile();
 }
@@ -70,8 +69,8 @@ void nmd::Scaler::setWorld(const real8_t llx, const real8_t lly,
 // =======================================================================================
 void nmd::Scaler::setDevice(const int height, const int width) {
   // -------------------------------------------------------------------------------------
-  nr = height;
-  nc = width;
+  state.nr = height;
+  state.nc = width;
 
   compile();
 }
@@ -81,9 +80,9 @@ void nmd::Scaler::set(const real8_t llx, const real8_t lly,
                       const real8_t urx, const real8_t ury,
                       const int height, const int width) {
   // -------------------------------------------------------------------------------------
-  x1 = llx;    y1 = lly;
-  x2 = urx;    y2 = ury;
-  nc = width;  nr = height;
+  state.x1 = llx;    state.y1 = lly;
+  state.x2 = urx;    state.y2 = ury;
+  state.nc = width;  state.nr = height;
 
   compile();
 }
@@ -109,64 +108,68 @@ nmd::RowCol nmd::Scaler::RC(const vec2 pos) {
 // =======================================================================================
 int nmd::Scaler::compile() {
   // -------------------------------------------------------------------------------------
-  const real8_t dx = x2 - x1;
-  const real8_t dy = y2 - y1;
-  const real8_t dc = static_cast<real8_t>(nc);
-  const real8_t dr = static_cast<real8_t>(nr);
-
-  const real8_t Aw = dy / dx;
-  const real8_t Ad = dr / dc;
-
   int rv = 0;
 
-  // ----- match Y with Rows -------------------------------
-  if (Aw > Ad) {
-    //logger.info("Match Y with Rows %g > %g", Aw, Ad);
+  if (state.notEqual(lastState)) {
+      logger.warn("Compile");
+      const real8_t dx = state.x2 - state.x1;
+      const real8_t dy = state.y2 - state.y1;
+      const real8_t dc = static_cast<real8_t>(state.nc);
+      const real8_t dr = static_cast<real8_t>(state.nr);
 
-    rScl = -dr / dy;
-    rOff = -y2*rScl;
+      const real8_t Aw = dy / dx;
+      const real8_t Ad = dr / dc;
 
-    const real8_t dc2 = dr / Aw;
-    const real8_t buf = (dc - dc2) / 2.0;
+      // ----- match Y with Rows -------------------------------
+      if (Aw > Ad) {
+        //logger.info("Match Y with Rows %g > %g", Aw, Ad);
 
-    cScl =  dc2 / dx;
-    cOff = buf - x1*cScl;
-    rv = 1;
-  } else {
+        rScl = -dr / dy;
+        rOff = -state.y2*rScl;
+
+        const real8_t dc2 = dr / Aw;
+        const real8_t buf = (dc - dc2) / 2.0;
+
+        cScl =  dc2 / dx;
+        cOff = buf - state.x1*cScl;
+        rv = 1;
+      } else {
 
 
-    // ----- match X with Columns ----------------------------
-    if (Aw < Ad) {
-      //logger.info("Match X with Columns %g < %g", Aw, Ad);
+        // ----- match X with Columns ----------------------------
+        if (Aw < Ad) {
+          //logger.info("Match X with Columns %g < %g", Aw, Ad);
 
-      cScl =  dc / dx;
-      cOff = -x1*cScl;
+          cScl =  dc / dx;
+          cOff = -state.x1*cScl;
 
-      const real8_t dr2 = Aw * dc;
-      const real8_t buf = (dr - dr2) / 2.0;
+          const real8_t dr2 = Aw * dc;
+          const real8_t buf = (dr - dr2) / 2.0;
 
-      rScl = -dr2 / dy;
-      rOff = buf - y2*rScl;
-      rv = -1;
-    } else {
+          rScl = -dr2 / dy;
+          rOff = buf - state.y2*rScl;
+          rv = -1;
+        } else {
 
-      // ----- direct scale -----------------------------------
-      //logger.info("Direct Scale %g = %g", Aw, Ad);
+          // ----- direct scale -----------------------------------
+          //logger.info("Direct Scale %g = %g", Aw, Ad);
 
-      cScl =  dc / dx;
-      cOff = -x1*cScl;
+          cScl =  dc / dx;
+          cOff = -state.x1*cScl;
 
-      rScl = -dr / dy;
-      rOff = -y2*rScl;
-    }
+          rScl = -dr / dy;
+          rOff = -state.y2*rScl;
+        }
+      }
+
+
+      min_pos.x = -cOff / cScl;
+      min_pos.y = -rOff / rScl;
+
+      max_pos.x = (dc - cOff) / cScl;
+      max_pos.y = (dr - rOff) / rScl;
+      lastState.copy(state);
   }
-
-
-  min_pos.x = -cOff / cScl;
-  min_pos.y = -rOff / rScl;
-
-  max_pos.x = (dc - cOff) / cScl;
-  max_pos.y = (dr - rOff) / rScl;
 
   return rv;
 }

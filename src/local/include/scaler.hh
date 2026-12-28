@@ -71,13 +71,13 @@ class Scaler {
   int         length     (const real8_t dx);
   RowCol      RC         (const vec2    pos);
 
-  real8_t     getX1      () const { return x1; };
-  real8_t     getY1      () const { return y1; };
-  real8_t     getX2      () const { return x2; };
-  real8_t     getY2      () const { return y2; };
+  real8_t     getX1      () const { return state.x1; };
+  real8_t     getY1      () const { return state.y1; };
+  real8_t     getX2      () const { return state.x2; };
+  real8_t     getY2      () const { return state.y2; };
 
-  int         getNRows   () const { return nr; };
-  int         getNCols   () const { return nc; };
+  int         getNRows   () const { return state.nr; };
+  int         getNCols   () const { return state.nc; };
 
   const vec2& getMin     () const { return min_pos; };
   const vec2& getMax     () const { return max_pos; };
@@ -85,12 +85,44 @@ class Scaler {
 
  protected:
 
+  class StateVars {
+   public:
+    int     nr, nc;
+    real8_t x1, x2, y1, y2;
+
+    StateVars() : nr{0}, nc{0}, x1{0.0}, x2{0.0}, y1{0.0}, y2{0.0} {};
+    ~StateVars() {};
+
+    void copy(const StateVars& that) {
+      this->nr = that.nr;
+      this->nc = that.nc;
+      this->x1 = that.x1;
+      this->y1 = that.y1;
+      this->x2 = that.x2;
+      this->y2 = that.y2;
+     };
+
+    bool notEqual(const StateVars& that) const {
+      if (this->nr != that.nr) { return true; };
+      if (this->nc != that.nc) { return true; };
+      if (this->x1 <  that.x1) { return true; };
+      if (this->y1 <  that.y1) { return true; };
+      if (this->x2 <  that.x2) { return true; };
+      if (this->y2 <  that.y2) { return true; };
+      if (this->x1 >  that.x1) { return true; };
+      if (this->y1 >  that.y1) { return true; };
+      if (this->x2 >  that.x2) { return true; };
+      if (this->y2 >  that.y2) { return true; };
+      return false;
+    }
+  };
+
   int compile();
 
   real8_t cOff, cScl;
   real8_t rOff, rScl;
-  real8_t x1, x2, y1, y2;
-  int     nr, nc;
+  StateVars state;
+  StateVars lastState;
 
   vec2 min_pos, max_pos;
 
