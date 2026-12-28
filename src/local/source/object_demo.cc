@@ -60,21 +60,54 @@ nmd::Ball::~Ball() {
 // ---------------------------------------------------------------------------------------
 inline void  nmd::Ball::setVel (const vec2& v) {
   // -------------------------------------------------------------------------------------
-  pos_xy.copy(v);
+  vel_xy.copy(v);
 }
 
 // =======================================================================================
 // ---------------------------------------------------------------------------------------
 inline vec2& nmd::Ball::getVel () {
   // -------------------------------------------------------------------------------------
-  return pos_xy;
+  return vel_xy;
 }
 
 
+// =======================================================================================
+/**
+ * @param[in] dt delta time in seconds.
+ */
+// ---------------------------------------------------------------------------------------
+void nmd::Ball::update(const real8_t dt, const vec2& mn, const vec2& mx) {
+  // -------------------------------------------------------------------------------------
+  pos_xy.x += vel_xy.x * dt;
+  pos_xy.y += vel_xy.y * dt;
 
+  if (pos_xy.x < mn.x) {
+    pos_xy.x = mn.x;
+    vel_xy.x = -vel_xy.x;
+  }
 
+  if (pos_xy.x > mx.x) {
+    pos_xy.x = mx.x;
+    vel_xy.x = -vel_xy.x;
+  }
 
+  if (pos_xy.y > mn.y) {
+    pos_xy.y = mn.y;
+    vel_xy.y = -vel_xy.y;
+  }
 
+  if (pos_xy.y < mx.y) {
+    pos_xy.y = mx.y;
+    vel_xy.y = -vel_xy.y;
+  }
+}
+
+// =======================================================================================
+std::string nmd::Ball::debug() {
+  return StringTool::format("(%g,%g) <- {%g,%g}",
+                            pos_xy.x, pos_xy.y,
+                            vel_xy.x, vel_xy.y );
+}
 
 
 // =======================================================================================
@@ -216,6 +249,7 @@ nmd::DisplayPanel* nmd::ObjectDemo::getDisplayPanel(wxPanel* parent) {
 void nmd::ObjectDemo::seed() {
   // -------------------------------------------------------------------------------------
   Dice& dd = Dice::getInstance();
+  
   const real8_t x1  = scaler->getX1();
   const real8_t y1  = scaler->getY1();
   const real8_t x2  = scaler->getX2();
@@ -228,7 +262,13 @@ void nmd::ObjectDemo::seed() {
   const real8_t x = dd.uniform() * dx + x1;
   const real8_t y = dd.uniform() * dy + y1;
 
+  const real8_t vx = dd.uniform() * 1.0;
+  const real8_t vy = dd.uniform() * 1.0;
+
   ball->setRef({x,y});
+  ball->setVel({vx,vy});
+
+  logger.info(ball->debug());
 }
 
 
@@ -246,13 +286,7 @@ void nmd::ObjectDemo::runProcess() {
 
   logger.debug("  Run life");
   while(proc_running) {
-    vec2 ref = ball->getRef();
-    vec2 vel = ball->getVel();
-
-    vel.mul(0.3);
-    ref.add(vel);
-
-    ball->setRef(ref);
+    ball->update(10, scaler->getMin(), scaler->getMax());
 
     Thread::msleep(300);
   }

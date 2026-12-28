@@ -69,10 +69,10 @@ class Simulation : public Thread, ToggleButton::Listener {
   virtual wxAnyButton*  getMoreButtons         (wxPanel* parent, const int n) = 0;
   virtual int           getMoreNumberOfButtons () const                       = 0;
 
-  virtual void run     ();
-  void         quitSim (wxCommandEvent&);
+  virtual void          run                    ();
+  void                  quitSim                (wxCommandEvent&);
 
-  void init();
+  void                  init                   ();
 
  protected:
 

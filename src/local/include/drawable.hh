@@ -61,7 +61,7 @@ class Drawable {
                         nmd::Scaler*           scaler) = 0;
 
  protected:
-  vec2 pos_xy;  // real world coordinate position of the drawable's refence point.
+  vec2 pos_xy;  // real world coordinate position of the drawable's reference point.
 
 }; // end class Drawable
 

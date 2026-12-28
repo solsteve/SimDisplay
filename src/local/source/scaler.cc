@@ -42,7 +42,8 @@ nmd::Scaler::Scaler() :
     cOff{6.4e1}, cScl{6.4e1},
     rOff{6.4e1}, rScl{6.4e1},
     x1{-1.0e0}, x2{1.0e0}, y1{-1.0e0}, y2{1.0e0},
-    nr{128}, nc{128}
+    nr{128}, nc{128},
+    min_pos{-1.0e0, -1.0e0}, max_pos{1.0e0,1.0e0}
 {
   // -------------------------------------------------------------------------------------
   //compile();
@@ -116,6 +117,8 @@ int nmd::Scaler::compile() {
   const real8_t Aw = dy / dx;
   const real8_t Ad = dr / dc;
 
+  int rv = 0;
+
   // ----- match Y with Rows -------------------------------
   if (Aw > Ad) {
     //logger.info("Match Y with Rows %g > %g", Aw, Ad);
@@ -128,34 +131,44 @@ int nmd::Scaler::compile() {
 
     cScl =  dc2 / dx;
     cOff = buf - x1*cScl;
-    return 1;
+    rv = 1;
+  } else {
+
+
+    // ----- match X with Columns ----------------------------
+    if (Aw < Ad) {
+      //logger.info("Match X with Columns %g < %g", Aw, Ad);
+
+      cScl =  dc / dx;
+      cOff = -x1*cScl;
+
+      const real8_t dr2 = Aw * dc;
+      const real8_t buf = (dr - dr2) / 2.0;
+
+      rScl = -dr2 / dy;
+      rOff = buf - y2*rScl;
+      rv = -1;
+    } else {
+
+      // ----- direct scale -----------------------------------
+      //logger.info("Direct Scale %g = %g", Aw, Ad);
+
+      cScl =  dc / dx;
+      cOff = -x1*cScl;
+
+      rScl = -dr / dy;
+      rOff = -y2*rScl;
+    }
   }
 
 
-  // ----- match X with Columns ----------------------------
-  if (Aw < Ad) {
-    //logger.info("Match X with Columns %g < %g", Aw, Ad);
+  min_pos.x = -cOff / cScl;
+  min_pos.y = -rOff / rScl;
 
-    cScl =  dc / dx;
-    cOff = -x1*cScl;
+  max_pos.x = (dc - cOff) / cScl;
+  max_pos.y = (dr - rOff) / rScl;
 
-    const real8_t dr2 = Aw * dc;
-    const real8_t buf = (dr - dr2) / 2.0;
-
-    rScl = -dr2 / dy;
-    rOff = buf - y2*rScl;
-    return -1;
-  }
-
-  // ----- direct scale -----------------------------------
-  //logger.info("Direct Scale %g = %g", Aw, Ad);
-
-  cScl =  dc / dx;
-  cOff = -x1*cScl;
-
-  rScl = -dr / dy;
-  rOff = -y2*rScl;
-  return 0;
+  return rv;
 }
 
 

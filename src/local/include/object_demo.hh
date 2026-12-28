@@ -48,10 +48,18 @@ namespace nmd {
 class Ball : public DrawableCircle {
  // -------------------------------------------------------------------------------------
  public:
-  Ball(const vec2& v, const real8_t r);
-  virtual ~Ball();
-  void  setVel(const vec2& v);
-  vec2& getVel ();
+  Ball                 (const vec2& v, const real8_t r);
+  virtual     ~Ball    ();
+  void         setVel  (const vec2& v);
+  vec2&        getVel  ();
+
+  void         update  (const real8_t dt, const vec2& mn, const vec2& mx);
+
+  std::string  debug   ();
+
+ protected:
+  vec2 vel_xy;  // real world coordinate velocity of the drawable's reference point.
+
 };
 
  
